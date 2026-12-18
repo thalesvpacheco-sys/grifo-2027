@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .prepare("SELECT type, slug, published_seo, updated_at, placeholder FROM documents WHERE published IS NOT NULL AND type NOT IN ('settings','redirect','team','metric')")
     .all() as { type: string; slug: string; published_seo: string | null; updated_at: number; placeholder: number }[];
   const out: MetadataRoute.Sitemap = [
-    { url: `${env.siteUrl}/solucoes`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${env.siteUrl}/servicos`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${env.siteUrl}/especialidades`, changeFrequency: 'monthly', priority: 0.6 },
   ];
   for (const r of rows) {

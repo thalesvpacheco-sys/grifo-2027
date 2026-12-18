@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { env } from './env';
+import { legacyFile } from './legacy-files';
 import type { Img } from './cms/content';
 
 /**
@@ -21,6 +22,7 @@ function fileFor(src: string): string | null {
     if (!/^[a-z0-9][a-z0-9._-]{0,120}$/i.test(name)) return null;
     return path.join(env.dataDir, 'uploads', name);
   }
+  if (src.startsWith('/src/uploads/')) return legacyFile(src);
   if (/^\/(acervo|brand|video)\/[\w./-]+$/.test(src) && !src.includes('..')) return path.join(process.cwd(), 'public', src);
   return null;
 }

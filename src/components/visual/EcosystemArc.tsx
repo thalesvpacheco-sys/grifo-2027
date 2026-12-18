@@ -48,7 +48,7 @@ export function EcosystemArc({
   const [c1, ...cRest] = center.split(' ');
   return (
     <div className={`eco-map ${flow ? 'eco-map--flow' : ''}`} role="group" aria-label="Arquitetura do ecossistema Grifo">
-      <Link href="/solucoes/consulting" aria-label={`${labels.consulting}: direção estratégica`} className={`eco-lead group ${on('consulting')}`} {...ev('consulting')}>
+      <Link href="/servicos/consulting" aria-label={`${labels.consulting}: direção estratégica`} className={`eco-lead group ${on('consulting')}`} {...ev('consulting')}>
         <Ico slug="consulting" className="eco-ico--lead" />
         <span className="min-w-0 flex-1">
           <span className="eco-kicker"><i aria-hidden="true" />{labels.consulting.toUpperCase()} · DIREÇÃO ESTRATÉGICA</span>
@@ -62,7 +62,7 @@ export function EcosystemArc({
       <ul className="eco-fronts" role="list">
         {FRONTS.map((f) => (
           <li key={f.slug}>
-            <Link href={`/solucoes/${f.slug}`} aria-label={`${labels[f.slug]}: ${f.desc}`} className={`eco-front group ${on(f.slug)}`} {...ev(f.slug)}>
+            <Link href={`/servicos/${f.slug}`} aria-label={`${labels[f.slug]}: ${f.desc}`} className={`eco-front group ${on(f.slug)}`} {...ev(f.slug)}>
               <span className="flex items-start justify-between">
                 <Ico slug={f.slug} />
                 <Arrow />

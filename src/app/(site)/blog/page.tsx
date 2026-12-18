@@ -7,7 +7,7 @@ import { InsightsList } from '@/components/site/InsightsList';
 
 export async function generateMetadata() {
   const d = await getDoc<{ hero: HeroData }>('insightsPage', 'insights');
-  return buildMetadata({ path: '/insights', seo: d?.seo, title: 'Insights' });
+  return buildMetadata({ path: '/blog', seo: d?.seo, title: 'Insights' });
 }
 
 export default async function InsightsPage() {
@@ -17,7 +17,7 @@ export default async function InsightsPage() {
     .map((a) => ({ ...a, data: { ...a.data, body: undefined }, minutes: readingTime(a.data.body) }));
   return (
     <BPage>
-      <BHero hero={page?.data.hero} crumbs={[{ name: 'Insights', path: '/insights' }]} size="mega" />
+      <BHero hero={page?.data.hero} crumbs={[{ name: 'Insights', path: '/blog' }]} size="mega" />
       <Panel label="Artigos">
         <InsightsList articles={list} />
       </Panel>

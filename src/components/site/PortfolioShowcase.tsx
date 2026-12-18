@@ -63,7 +63,7 @@ export function PortfolioShowcase({ items, showFlags = false, compact = false }:
               <div className="mt-5 flex items-start justify-between gap-6 px-1">
                 <div>
                   <h3 className="hm-h3">
-                    <Link href={`/projetos/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
+                    <Link href={`/portfolio/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
                   </h3>
                   <p className="mt-3 flex flex-wrap items-center gap-1.5">
                     <span className="hm-tag hm-tag--sector">{label(SECTORS, d.sector)}</span>

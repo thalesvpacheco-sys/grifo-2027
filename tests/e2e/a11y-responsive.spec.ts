@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { HOMOLOG, FIXTURE, consent, revealAll } from './env';
 
-const KEY = ['/', '/sobre', '/solucoes', '/especialidades', '/especialidades/imobiliario', '/especialidades/concessionarias', '/metodologia-micca', '/projetos', '/projetos/uniceug-vestibular-2025-1', '/insights', '/contato', '/grifo-core'];
+const KEY = ['/', '/quem-somos', '/servicos', '/especialidades', '/especialidades/imobiliario', '/especialidades/concessionarias', '/metodologia-micca', '/portfolio', '/portfolio/uniceug-vestibular-2025-1', '/blog', '/contato', '/grifo-core'];
 const WIDTHS = [320, 360, 375, 390, 430, 768, 1024, 1366, 1440, 1920];
 
 for (const vw of [390, 1440]) {
@@ -82,7 +82,7 @@ test('escultura 3D do hero: imagem renderizada imediata, loop de vídeo só no d
   expect(await page.locator('.hm-sculpt video').evaluate((v: HTMLVideoElement) => v.muted && v.loop)).toBe(true);
   expect(await page.locator('canvas').count()).toBe(0);
   await page.getByRole('link', { name: 'Projetos', exact: true }).first().click();
-  await page.waitForURL(/\/projetos$/);
+  await page.waitForURL(/\/portfolio$/);
   await expect(page.locator('img[data-poster], .hm-sculpt video')).toHaveCount(0);
 });
 
@@ -105,7 +105,7 @@ test('fixture: axe na página de case com todos os blocos', async ({ browser }) 
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await consent(ctx, FIXTURE);
   const page = await ctx.newPage();
-  await page.goto(FIXTURE + '/projetos/qa-fixture-blocos', { waitUntil: 'networkidle' });
+  await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos', { waitUntil: 'networkidle' });
   await revealAll(page);
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('.placeholder-flag').analyze();
   expect(res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);

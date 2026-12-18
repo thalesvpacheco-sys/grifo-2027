@@ -18,6 +18,8 @@ test('mídia: só caminhos internos conhecidos ou https', () => {
   assert.equal(safeMediaSrc('/media/abc.webp'), '/media/abc.webp');
   assert.equal(safeMediaSrc('/media/../../etc/passwd'), '');
   assert.equal(safeMediaSrc('/qualquer/coisa.png'), '');
+  assert.equal(safeMediaSrc('/src/uploads/blog/capa_x_1.webp'), '/src/uploads/blog/capa_x_1.webp', 'imagens do site anterior');
+  assert.equal(safeMediaSrc('/src/uploads/../../.env'), '');
   assert.equal(safeMediaSrc('http://inseguro.com/x.png'), '');
 });
 
@@ -34,10 +36,18 @@ test('sanitização por schema descarta campos desconhecidos e corrige tipos', (
   assert.deepEqual(out, { title: 'abcde', ok: true, cta: { label: 'Ir', href: '' }, items: [{ title: 'a' }] });
 });
 
-test('markdown é sanitizado (sem scripts, eventos ou iframes)', () => {
+test('markdown é sanitizado (sem scripts, eventos ou iframes de terceiros)', () => {
   const html = renderMarkdown('## Título\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[link](javascript:alert(1))\n\n<iframe src="https://x"></iframe>');
   assert.ok(html.includes('<h2>Título</h2>'));
   assert.ok(!/script|onerror|javascript:|iframe/i.test(html), html);
+});
+
+test('markdown: iframes só de YouTube (sem cookies), Vimeo, Spotify e Behance, via https', () => {
+  const ok = renderMarkdown('<iframe src="https://www.youtube-nocookie.com/embed/abc" onload="x()"></iframe>');
+  assert.match(ok, /<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/abc" loading="lazy" title="Conteúdo incorporado"><\/iframe>/);
+  assert.ok(!/onload/.test(ok));
+  for (const bad of ['https://evil.example/x', 'http://www.youtube-nocookie.com/embed/abc', 'javascript:alert(1)', '/relativo'])
+    assert.ok(!/iframe/.test(renderMarkdown(`<iframe src="${bad}"></iframe>`)), bad);
 });
 
 test('slug amigável', () => {

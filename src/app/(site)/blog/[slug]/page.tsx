@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: P) {
   const { slug } = await params;
   const d = await getDoc<ArticleData>('article', slug);
   if (!d) return {};
-  return buildMetadata({ path: `/insights/${slug}`, seo: d.seo, title: d.data.title, description: d.data.excerpt, image: d.data.cover?.src, type: 'article', publishedTime: d.data.date });
+  return buildMetadata({ path: `/blog/${slug}`, seo: d.seo, title: d.data.title, description: d.data.excerpt, image: d.data.cover?.src, type: 'article', publishedTime: d.data.date });
 }
 
 export default async function ArticlePage({ params }: P) {
@@ -29,7 +29,7 @@ export default async function ArticlePage({ params }: P) {
   const related = all.filter((x) => x.slug !== slug && (x.data.category === a.category || x.data.tags?.some((t) => a.tags?.includes(t)))).slice(0, 3);
   const cat = ARTICLE_CATEGORIES.find((c) => c.value === a.category)?.label;
   const minutes = readingTime(a.body);
-  const url = absUrl(`/insights/${slug}`);
+  const url = absUrl(`/blog/${slug}`);
 
   return (
     <BPage>
@@ -53,7 +53,7 @@ export default async function ArticlePage({ params }: P) {
       />
       <section className="hm-panel hm-panel--hero" aria-labelledby="page-title">
         <div className="hm-in pb-10 pt-[calc(var(--header-h)+34px)] lg:pb-14 lg:pt-[calc(var(--header-h)+48px)]">
-          <BCrumbs items={[{ name: 'Insights', path: '/insights' }, { name: a.title, path: `/insights/${slug}` }]} />
+          <BCrumbs items={[{ name: 'Insights', path: '/blog' }, { name: a.title, path: `/blog/${slug}` }]} />
           <div className="hero-seq mt-16 max-w-[62rem] lg:mt-24">
             {cat ? <p className="hm-pill"><i aria-hidden="true" />{cat}</p> : <span />}
             <h1 id="page-title" className="hm-h1 hm-h1--article mt-7">{a.title}</h1>
@@ -104,7 +104,7 @@ export default async function ArticlePage({ params }: P) {
           <div className="hm-in hm-pad">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 id="rel-title" className="hm-h2">Leia também</h2>
-              <HButton href="/insights" label="Ver todos os insights" variant="line" />
+              <HButton href="/blog" label="Ver todos os insights" variant="line" />
             </div>
             <ul className="mt-14 grid gap-2.5 md:grid-cols-3">
               {related.map((r) => <li key={r.id}><ArticleCard doc={r} minutes={readingTime(r.data.body)} /></li>)}

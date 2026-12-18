@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: P) {
   const { slug } = await params;
   const d = await getDoc<Solution>('solution', slug);
   if (!d) return {};
-  return buildMetadata({ path: `/solucoes/${slug}`, seo: d.seo, title: `Grifo ${d.data.name}`, description: d.data.hero.text, image: d.data.image?.src });
+  return buildMetadata({ path: `/servicos/${slug}`, seo: d.seo, title: `Grifo ${d.data.name}`, description: d.data.hero.text, image: d.data.image?.src });
 }
 
 export default async function SolutionPage({ params }: P) {
@@ -36,10 +36,10 @@ export default async function SolutionPage({ params }: P) {
 
   return (
     <BPage>
-      <JsonLd data={serviceLd({ name: `Grifo ${s.name}`, description: d.seo?.description || s.hero.text, path: `/solucoes/${slug}`, offers: s.services.items?.map((x) => x.title) })} />
+      <JsonLd data={serviceLd({ name: `Grifo ${s.name}`, description: d.seo?.description || s.hero.text, path: `/servicos/${slug}`, offers: s.services.items?.map((x) => x.title) })} />
       <BHero
         hero={s.hero}
-        crumbs={[{ name: 'Soluções', path: '/solucoes' }, { name: s.name, path: `/solucoes/${slug}` }]}
+        crumbs={[{ name: 'Soluções', path: '/servicos' }, { name: s.name, path: `/servicos/${slug}` }]}
         ctaTrack={`solucao_${slug}_hero`}
         visual={<Object3D src={`/home/icone-${slug}-lg.webp`} priority />}
       />
@@ -63,7 +63,7 @@ export default async function SolutionPage({ params }: P) {
           <h2 id="others-title" className="hm-h2 mt-8 max-w-[18ch]">As outras frentes do ecossistema</h2>
         </div>
         <div className="mt-14 lg:mt-20">
-          <BIndex dark icons base="/solucoes" prefix="Grifo " items={others.map((o) => ({ slug: o.slug, name: o.data.name, tagline: o.data.tagline }))} />
+          <BIndex dark icons base="/servicos" prefix="Grifo " items={others.map((o) => ({ slug: o.slug, name: o.data.name, tagline: o.data.tagline }))} />
         </div>
       </Panel>
 

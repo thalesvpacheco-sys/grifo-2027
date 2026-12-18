@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: P) {
   const { slug } = await params;
   const d = await getDoc<Case>('case', slug);
   if (!d) return {};
-  const meta = await buildMetadata({ path: `/projetos/${slug}`, seo: d.seo, title: d.data.title, description: d.data.summary, image: d.data.cover?.src });
+  const meta = await buildMetadata({ path: `/portfolio/${slug}`, seo: d.seo, title: d.data.title, description: d.data.summary, image: d.data.cover?.src });
   // Cases pendentes nunca são indexados (aparecem apenas em pré-visualização/homologação).
   return d.placeholder ? { ...meta, robots: { index: false, follow: false } } : meta;
 }
@@ -327,7 +327,7 @@ export default async function CasePage({ params }: P) {
 
   const caseLd = d.placeholder
     ? null
-    : { '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, ...(c.summary ? { description: c.summary } : {}), ...(c.year ? { dateCreated: c.year } : {}), ...(cover?.src ? { image: cover.src.startsWith('http') ? cover.src : env.siteUrl + cover.src } : {}), creator: { '@type': 'Organization', name: 'Grifo Agency' }, url: `${env.siteUrl}/projetos/${slug}` };
+    : { '@context': 'https://schema.org', '@type': 'CreativeWork', name: c.title, ...(c.summary ? { description: c.summary } : {}), ...(c.year ? { dateCreated: c.year } : {}), ...(cover?.src ? { image: cover.src.startsWith('http') ? cover.src : env.siteUrl + cover.src } : {}), creator: { '@type': 'Organization', name: 'Grifo Agency' }, url: `${env.siteUrl}/portfolio/${slug}` };
 
   return (
     <BPage>
@@ -337,7 +337,7 @@ export default async function CasePage({ params }: P) {
       {/* 1 · Abertura: título, ficha técnica e peça principal (o título nunca é sobreposto à marca do cliente) */}
       <section className="hm-panel hm-panel--hero" aria-labelledby="page-title">
         <div className="hm-in pb-10 pt-[calc(var(--header-h)+34px)] lg:pb-14 lg:pt-[calc(var(--header-h)+48px)]">
-          <BCrumbs items={[{ name: 'Projetos', path: '/projetos' }, { name: c.title, path: `/projetos/${slug}` }]} />
+          <BCrumbs items={[{ name: 'Projetos', path: '/portfolio' }, { name: c.title, path: `/portfolio/${slug}` }]} />
           <div className={`mt-14 grid gap-12 lg:mt-20 lg:items-center ${plate ? 'lg:grid-cols-12' : ''}`}>
             <div className={`hero-seq ${plate ? 'lg:col-span-7' : 'max-w-[68rem]'}`}>
               {sector?.label ? <p className="hm-pill"><i aria-hidden="true" />{sector.label}</p> : <span />}
@@ -404,12 +404,12 @@ export default async function CasePage({ params }: P) {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="hm-kicker">Próximo projeto</p>
               {prev && (
-                <Link href={`/projetos/${prev.slug}`} className="text-sm text-[#8f8e8b] transition-colors hover:text-white" rel="prev">
+                <Link href={`/portfolio/${prev.slug}`} className="text-sm text-[#8f8e8b] transition-colors hover:text-white" rel="prev">
                   ← {prev.data.title}
                 </Link>
               )}
             </div>
-            <Link href={`/projetos/${next.slug}`} rel="next" className="pj-next group mt-10 lg:mt-14">
+            <Link href={`/portfolio/${next.slug}`} rel="next" className="pj-next group mt-10 lg:mt-14">
               <span className="min-w-0">
                 <span className="pj-next-title">{next.data.title}</span>
                 <span className="mt-4 block text-[#8f8e8b]">{SECTORS.find((s) => s.value === next.data.sector)?.label}{next.data.year ? ` · ${next.data.year}` : ''}</span>

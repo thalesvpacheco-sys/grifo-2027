@@ -39,7 +39,7 @@ export function CaseCard({ doc, priority = false, large = false, tone = 'light' 
         {doc.placeholder && <PlaceholderFlag>Aguardando aprovação</PlaceholderFlag>}
       </div>
       <h3 className="mt-2 font-display text-h3 font-semibold">
-        <Link href={`/projetos/${doc.slug}`} className="after:absolute after:inset-0 after:content-['']">
+        <Link href={`/portfolio/${doc.slug}`} className="after:absolute after:inset-0 after:content-['']">
           {d.title}
         </Link>
       </h3>
@@ -69,7 +69,7 @@ export function ArticleCard({ doc, minutes }: { doc: Doc<ArticleData>; minutes?:
       </div>
       <div className={`mt-auto ${d.cover?.src ? 'pt-5' : 'pt-10'}`}>
         <h3 className="font-display text-[clamp(1.35rem,1.8vw,1.7rem)] font-medium leading-[1.08] tracking-[-0.035em] text-[#0f0f10]">
-          <Link href={`/insights/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[24px] after:content-['']">
+          <Link href={`/blog/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[24px] after:content-['']">
             {d.title}
           </Link>
         </h3>

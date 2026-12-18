@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 const base = process.argv[2]; const dir = process.argv[3];
-const routes = (process.argv[4] || '/,/sobre,/solucoes,/solucoes/marketing,/especialidades,/especialidades/imobiliario,/especialidades/educacao,/especialidades/tecnologia,/especialidades/concessionarias,/metodologia-micca,/projetos,/projetos/uniceug-vestibular-2025-1,/projetos/reserva-dos-ipes,/insights,/insights/micca-decisoes-antes-da-campanha,/contato,/grifo-core').split(',');
+const routes = (process.argv[4] || '/,/quem-somos,/servicos,/servicos/marketing,/especialidades,/especialidades/imobiliario,/especialidades/educacao,/especialidades/tecnologia,/especialidades/concessionarias,/metodologia-micca,/portfolio,/portfolio/uniceug-vestibular-2025-1,/portfolio/reserva-dos-ipes,/blog,/blog/micca-decisoes-antes-da-campanha,/contato,/grifo-core').split(',');
 fs.mkdirSync(dir, { recursive: true });
 const b = await chromium.launch();
 for (const [vw, vh, tag] of [[1440, 900, 'desktop'], [390, 844, 'mobile']]) {

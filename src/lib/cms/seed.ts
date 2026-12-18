@@ -1,4 +1,5 @@
 import { EDITION_2026_11_A } from './editorial/2026-11-a.ts';
+import { LEGACY_ARTICLES, LEGACY_CASES } from './legacy/grifo-agency.ts';
 import type { DatabaseSync } from 'node:sqlite';
 
 /**
@@ -112,22 +113,12 @@ export const CONCESSIONARIAS_DOC: SeedDoc = {
 
 export const MICCA_AUTO_APPLICATION = { sector: 'concessionarias', label: 'Concessionárias', items: MICCA_AUTO };
 
-/** URLs do site atual (grifo.agency) auditadas em 03/11/2026 → rota 2027 mais equivalente. Ver docs/SEO_MIGRATION.md. */
-export const LEGACY_REDIRECTS: [string, string][] = [
-  ['/portfolio', '/projetos'],
-  ['/portfolio/up-buriti', '/projetos'],
-  ['/portfolio/mirage-sky-houses-sorrisomt', '/projetos'],
-  ['/portfolio/primus-parque-novo-mundo-construtora', '/projetos'],
-  ['/portfolio/campanha-nota-1000-fix-urbanismo', '/projetos'],
-  ['/portfolio/branding-pousada-flor-de-anis', '/projetos'],
-  ['/portfolio/rebranding-pz-construtora', '/projetos'],
-  ['/blog/comemore-as-olimpiadas-de-paris-2024', '/insights'],
-  ['/blog/grifo-propaganda-e-destaque-no-premio-mais-influentes-da-comunicacao-em-goias', '/insights'],
-  ['/blog/dia-dos-namorados-no-brasil-uma-jornada-de-criatividade-e-comercio', '/insights'],
-  ['/blog/o-segredo-da-longevidade-nos-relacionamentos-uma-reflexao-a-partir-da-campanha-do-burger-king', '/insights'],
-  ['/blog/como-utilizar-o-marketing-digital-para-a-geracao-de-leads-qualificados', '/insights'],
-  ['/blog/celebrando-o-futuro-com-a-campanha-centenaria-do-itau-unibanco', '/insights'],
-];
+/**
+ * URLs do site anterior que redirecionavam para a listagem. Desde dez/2026 o site 2027 mantém os endereços
+ * originais (/blog, /blog/{slug}, /portfolio, /portfolio/{slug}, /quem-somos, /servicos) e importa todo o
+ * conteúdo antigo (ver migração `legado-grifo-agency-conteudo`), então não há mais redirecionamentos de legado.
+ */
+export const LEGACY_REDIRECTS: [string, string][] = [];
 const redirectSlug = (from: string) => from.replace(/^\/+/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 80);
 
 const JOURNEY = [
@@ -183,7 +174,7 @@ function docs(): SeedDoc[] {
         eyebrow: 'CONSULTING / MARKETING / STUDIOS / TECH',
         title: 'Marcas que pensam grande precisam de estratégias à altura.',
         text: 'Conectamos inteligência de mercado, criatividade, comunicação e tecnologia para transformar desafios em oportunidades de crescimento.',
-        cta: cta('Conheça nosso ecossistema', '/sobre'),
+        cta: cta('Conheça nosso ecossistema', '/quem-somos'),
         cta2: cta('Vamos conversar', '/contato'),
       },
       proof: {
@@ -208,7 +199,7 @@ function docs(): SeedDoc[] {
         title: 'Estratégia aplicada.\nCriatividade em movimento.',
         text: 'Cada projeto começa com um desafio de negócio e se transforma em uma solução construída para aquela realidade.',
         cases: ['reserva-dos-ipes', 'nova-harmonia', 'uniceug-vestibular-2025-1', 'pinauto', 'esfiharia-brasil'],
-        cta: cta('Ver todos os projetos', '/projetos'),
+        cta: cta('Ver todos os projetos', '/portfolio'),
       },
       process: {
         title: 'Do primeiro diagnóstico à próxima oportunidade de crescimento.',
@@ -223,7 +214,7 @@ function docs(): SeedDoc[] {
       insights: {
         title: 'Ideias que provocam.\nConhecimento que movimenta negócios.',
         text: '',
-        cta: cta('Ver todos os insights', '/insights'),
+        cta: cta('Ver todos os insights', '/blog'),
       },
       final: {
         title: 'Seu próximo grande resultado começa com uma boa estratégia.',
@@ -793,9 +784,6 @@ Não nos responsabilizamos pelo conteúdo de sites de terceiros eventualmente in
   });
 
   // ───────── Redirecionamentos de exemplo (URLs antigas) ─────────
-  out.push({ type: 'redirect', slug: 'servicos', title: '/servicos', data: { from: '/servicos', to: '/solucoes/marketing' } });
-  out.push({ type: 'redirect', slug: 'quem-somos', title: '/quem-somos', data: { from: '/quem-somos', to: '/sobre' } });
-  out.push({ type: 'redirect', slug: 'blog', title: '/blog', data: { from: '/blog', to: '/insights' } });
   for (const [from, to] of LEGACY_REDIRECTS) out.push({ type: 'redirect', slug: redirectSlug(from), title: from, data: { from, to } });
 
   return out;
@@ -1104,7 +1092,81 @@ export const CONTENT_MIGRATIONS: { id: string; run: (db: DatabaseSync) => void }
       publishApprovedArticles(db, ['micca-decisoes-antes-da-campanha']);
     },
   },
+  {
+    // Dez/2026: o site volta a usar os endereços do site anterior, já indexados no Google
+    // (/insights → /blog, /projetos → /portfolio, /sobre → /quem-somos, /solucoes → /servicos).
+    // Reescreve os links internos gravados no conteúdo e remove os redirecionamentos antigos que
+    // mandavam essas URLs para as rotas 2027 (agora as rotas existem de verdade).
+    id: 'legado-rotas-originais',
+    run(db) {
+      const rows = db.prepare('SELECT id, draft, published FROM documents').all() as { id: number; draft: string; published: string | null }[];
+      const upd = db.prepare('UPDATE documents SET draft = ?, published = ? WHERE id = ?');
+      for (const r of rows) {
+        const draft = rewriteRoutes(r.draft);
+        const published = r.published == null ? null : rewriteRoutes(r.published);
+        if (draft !== r.draft || published !== r.published) upd.run(draft, published, r.id);
+      }
+      const inList = OLD_REDIRECT_FROM.map(() => '?').join(',');
+      db.prepare(`DELETE FROM documents WHERE type = 'redirect' AND lower(json_extract(COALESCE(published, draft), '$.from')) IN (${inList})`).run(...OLD_REDIRECT_FROM);
+    },
+  },
+  {
+    // Dez/2026: importa o conteúdo do site anterior (Laravel) com os MESMOS slugs, títulos, descrições,
+    // imagens de SEO e datas: 43 artigos (/blog/{slug}) e 26 cases (/portfolio/{slug}).
+    // Não sobrescreve nada: se o slug já existir (criado no painel), o item é mantido como está.
+    id: 'legado-grifo-agency-conteudo',
+    run(db) {
+      const ins = db.prepare(
+        `INSERT OR IGNORE INTO documents (type, slug, title, draft, published, draft_seo, published_seo, placeholder, sort, created_at, updated_at, published_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`,
+      );
+      const rev = db.prepare("INSERT INTO revisions (document_id, action, data, seo, user_id, created_at) VALUES (?, 'importação do site anterior', ?, ?, NULL, ?)");
+      const t = Date.now();
+      for (const [type, list] of [['article', LEGACY_ARTICLES], ['case', LEGACY_CASES]] as const) {
+        for (const d of list) {
+          const data = JSON.stringify(d.data);
+          const seo = JSON.stringify(d.seo);
+          const r = ins.run(type, d.slug, d.title, data, d.published ? data : null, seo, d.published ? seo : null, d.publishedAt, t, d.published ? d.publishedAt : null);
+          if (r.changes) rev.run(Number(r.lastInsertRowid), data, seo, t);
+        }
+      }
+    },
+  },
 ];
+
+/** Redirecionamentos criados pelas versões anteriores do seed, agora substituídos pelas rotas originais. */
+const OLD_REDIRECT_FROM = [
+  '/servicos',
+  '/quem-somos',
+  '/blog',
+  '/portfolio',
+  '/portfolio/up-buriti',
+  '/portfolio/mirage-sky-houses-sorrisomt',
+  '/portfolio/primus-parque-novo-mundo-construtora',
+  '/portfolio/campanha-nota-1000-fix-urbanismo',
+  '/portfolio/branding-pousada-flor-de-anis',
+  '/portfolio/rebranding-pz-construtora',
+  '/blog/comemore-as-olimpiadas-de-paris-2024',
+  '/blog/grifo-propaganda-e-destaque-no-premio-mais-influentes-da-comunicacao-em-goias',
+  '/blog/dia-dos-namorados-no-brasil-uma-jornada-de-criatividade-e-comercio',
+  '/blog/o-segredo-da-longevidade-nos-relacionamentos-uma-reflexao-a-partir-da-campanha-do-burger-king',
+  '/blog/como-utilizar-o-marketing-digital-para-a-geracao-de-leads-qualificados',
+  '/blog/celebrando-o-futuro-com-a-campanha-centenaria-do-itau-unibanco',
+];
+
+const ROUTE_RENAMES: [string, string][] = [
+  ['insights', 'blog'],
+  ['projetos', 'portfolio'],
+  ['sobre', 'quem-somos'],
+  ['solucoes', 'servicos'],
+];
+
+/** Troca links internos para as rotas novas → originais em texto JSON/markdown (não mexe em /acervo/insights/...). */
+export function rewriteRoutes(s: string): string {
+  let out = s;
+  for (const [from, to] of ROUTE_RENAMES) out = out.replace(new RegExp(`(["(])/${from}(?=[/"#?)])`, 'g'), `$1/${to}`);
+  return out;
+}
 
 export function applyContentMigrations(db: DatabaseSync) {
   const row = db.prepare("SELECT value FROM meta WHERE key = 'content_migrations'").get() as { value: string } | undefined;

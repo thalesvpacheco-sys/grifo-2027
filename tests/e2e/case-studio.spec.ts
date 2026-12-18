@@ -8,7 +8,7 @@ test.describe('Case Study Studio — blocos do CMS', () => {
   test('renderiza os blocos válidos e oculta o que não pode aparecer', async ({ page }) => {
     const errors = watchErrors(page);
     await page.addInitScript(() => ((window as unknown as { __xss?: number }).__xss = 0));
-    const res = await page.goto(FIXTURE + '/projetos/qa-fixture-blocos', { waitUntil: 'networkidle' });
+    const res = await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos', { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
     await revealAll(page);
     const main = page.locator('main');
@@ -36,7 +36,7 @@ test.describe('Case Study Studio — blocos do CMS', () => {
   });
 
   test('vídeo com som só carrega quando solicitado; motion é mudo e em loop', async ({ page }) => {
-    await page.goto(FIXTURE + '/projetos/qa-fixture-blocos');
+    await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos');
     await revealAll(page);
     await expect(page.locator('video[src="/video/nova-grifo.mp4"]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Reproduzir vídeo: Vídeo de teste' }).click();
@@ -47,7 +47,7 @@ test.describe('Case Study Studio — blocos do CMS', () => {
   });
 
   test('arquivo em baixa resolução é exibido em tamanho real, nunca ampliado', async ({ page }) => {
-    await page.goto(FIXTURE + '/projetos/qa-fixture-blocos');
+    await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos');
     await revealAll(page);
     const img = page.getByRole('img', { name: 'Arquivo em baixa resolução' }).first();
     await img.scrollIntoViewIfNeeded();
@@ -56,7 +56,7 @@ test.describe('Case Study Studio — blocos do CMS', () => {
   });
 
   test('proporção declarada é respeitada sem cortar a peça; arte em proporção diferente usa a do arquivo', async ({ page }) => {
-    await page.goto(FIXTURE + '/projetos/qa-fixture-blocos');
+    await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos');
     await revealAll(page);
     const ratio = async (name: string) => {
       const b = await page.getByRole('button', { name: `Ampliar imagem: ${name}` }).boundingBox();
@@ -74,7 +74,7 @@ test.describe('Case Study Studio — blocos do CMS', () => {
   });
 
   test('layout automotivo: superfícies escuras e galeria em coluna', async ({ page }) => {
-    await page.goto(FIXTURE + '/projetos/qa-fixture-blocos');
+    await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos');
     await expect(page.locator('article.surface-ink')).toHaveCount(1);
   });
 });

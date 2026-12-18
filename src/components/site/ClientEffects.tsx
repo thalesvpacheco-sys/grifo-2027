@@ -24,18 +24,26 @@ export function ClientEffects() {
       els.forEach((e) => e.classList.add('is-in'));
       return;
     }
+    // [data-reveal="mask"] começa com clip-path: inset(0 0 100% 0). O Chrome considera o clip-path do próprio
+    // alvo no IntersectionObserver, então o bloco recortado nunca "entra na tela" e nunca é revelado.
+    // Para esses, observa o elemento pai (sem recorte) e revela o filho.
+    const targetOf = new Map<Element, HTMLElement[]>();
     const io = new IntersectionObserver(
       (entries) => {
         for (const en of entries) {
           if (en.isIntersecting) {
-            en.target.classList.add('is-in');
+            (targetOf.get(en.target) ?? [en.target as HTMLElement]).forEach((t) => t.classList.add('is-in'));
             io.unobserve(en.target);
           }
         }
       },
       { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
     );
-    els.forEach((e) => io.observe(e));
+    els.forEach((e) => {
+      const watch = e.dataset.reveal === 'mask' && e.parentElement ? e.parentElement : e;
+      targetOf.set(watch, [...(targetOf.get(watch) ?? []), e]);
+      io.observe(watch);
+    });
     return () => io.disconnect();
   }, [pathname]);
 

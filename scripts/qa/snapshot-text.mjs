@@ -6,11 +6,11 @@ import fs from 'node:fs';
 const base = process.argv[2] || 'http://127.0.0.1:3000';
 const out = process.argv[3] || 'snapshot.json';
 export const ROUTES = [
-  '/', '/sobre', '/solucoes', '/solucoes/consulting', '/solucoes/marketing', '/solucoes/studios', '/solucoes/tech',
+  '/', '/quem-somos', '/servicos', '/servicos/consulting', '/servicos/marketing', '/servicos/studios', '/servicos/tech',
   '/especialidades', '/especialidades/imobiliario', '/especialidades/educacao', '/especialidades/tecnologia', '/especialidades/concessionarias',
-  '/metodologia-micca', '/projetos', '/projetos/reserva-dos-ipes', '/projetos/nova-harmonia', '/projetos/reserva-harmonia', '/projetos/aero',
-  '/projetos/eldorado-veredas', '/projetos/uniceug-vestibular-2025-1', '/projetos/pinauto', '/projetos/esfiharia-brasil',
-  '/insights', '/insights/micca-decisoes-antes-da-campanha', '/insights/lancamento-imobiliario-mais-que-campanha', '/insights/captacao-de-alunos-jornada',
+  '/metodologia-micca', '/portfolio', '/portfolio/reserva-dos-ipes', '/portfolio/nova-harmonia', '/portfolio/reserva-harmonia', '/portfolio/aero',
+  '/portfolio/eldorado-veredas', '/portfolio/uniceug-vestibular-2025-1', '/portfolio/pinauto', '/portfolio/esfiharia-brasil',
+  '/blog', '/blog/micca-decisoes-antes-da-campanha', '/blog/lancamento-imobiliario-mais-que-campanha', '/blog/captacao-de-alunos-jornada',
   '/contato', '/grifo-core', '/politica-de-privacidade', '/politica-de-cookies', '/termos-de-uso',
 ];
 const browser = await chromium.launch();

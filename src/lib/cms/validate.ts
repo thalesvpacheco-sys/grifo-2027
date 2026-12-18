@@ -21,7 +21,7 @@ export function safeHref(v: unknown): string {
 export function safeMediaSrc(v: unknown): string {
   const s = String(v ?? '').trim().slice(0, LIMITS.url);
   if (!s) return '';
-  if (/^\/(media|acervo|brand|video)\/[\w./-]+$/.test(s) && !s.includes('..')) return s;
+  if (/^\/(media|acervo|brand|video|src\/uploads)\/[\w./-]+$/.test(s) && !s.includes('..')) return s;
   if (/^https:\/\/[^\s<>"']+$/i.test(s)) return s;
   return '';
 }

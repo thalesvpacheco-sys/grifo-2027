@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { HOMOLOG, PROD, consent, watchErrors } from './env';
-import { LEGACY_REDIRECTS } from '../../src/lib/cms/seed';
+import { LEGACY_ARTICLES, LEGACY_CASES } from '../../src/lib/cms/legacy/grifo-agency';
 
 /* ───────── Comportamento de produção (CONTENT_SHOW_PLACEHOLDERS=false) ───────── */
-test('produção: nenhum case, indicador ou rascunho pendente aparece', async ({ page, context }) => {
+test('produção: nenhum case 2027 pendente, indicador ou rascunho aparece (o portfólio anterior, sim)', async ({ page, context }) => {
   await consent(context, PROD);
   for (const slug of ['reserva-dos-ipes', 'nova-harmonia', 'reserva-harmonia', 'aero', 'eldorado-veredas', 'uniceug-vestibular-2025-1', 'pinauto', 'esfiharia-brasil']) {
-    const r = await page.request.get(`${PROD}/projetos/${slug}`);
+    const r = await page.request.get(`${PROD}/portfolio/${slug}`);
     expect(r.status(), slug).toBe(404);
   }
   await page.goto(PROD + '/');
@@ -16,9 +16,11 @@ test('produção: nenhum case, indicador ou rascunho pendente aparece', async ({
   await expect(page.locator('.placeholder-flag')).toHaveCount(0);
   // indicadores validados pela gerência (13/11/2026) aparecem em produção
   await expect(page.locator('#proof-title')).toHaveCount(1);
-  await page.goto(PROD + '/projetos');
-  await expect(page.getByText('Os projetos estão em fase de aprovação de portfólio e serão publicados em breve.')).toBeVisible();
-  const ins = await page.request.get(`${PROD}/insights/micca-decisoes-antes-da-campanha`);
+  await page.goto(PROD + '/portfolio');
+  // portfólio do site anterior publicado (mesmos slugs); cases 2027 pendentes continuam fora
+  await expect(page.getByRole('link', { name: /Up Buriti/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Reserva dos Ipês/ })).toHaveCount(0);
+  const ins = await page.request.get(`${PROD}/blog/micca-decisoes-antes-da-campanha`);
   expect(ins.status()).toBe(200);
 });
 
@@ -33,9 +35,11 @@ test('produção: Concessionárias publicada, no sitemap e com metadados própri
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /imobiliário, educação, empresas de tecnologia e concessionárias/);
   const sm = await (await page.request.get(`${PROD}/sitemap.xml`)).text();
   expect(sm).toContain('/especialidades/concessionarias');
-  expect(sm).not.toContain('/projetos/');
-  expect(sm).toContain('/insights/micca-decisoes-antes-da-campanha');
-  expect(sm).toContain('/insights/midia-2026-copa-eleicoes-planejamento-2027');
+  expect(sm).toContain('/portfolio/up-buriti'); // portfólio anterior
+  expect(sm).not.toContain('/portfolio/reserva-dos-ipes'); // case 2027 pendente
+  expect(sm).toContain('/blog/instagram-seguidores-comprados-x-seguidores-reais'); // blog anterior
+  expect(sm).toContain('/blog/micca-decisoes-antes-da-campanha');
+  expect(sm).toContain('/blog/midia-2026-copa-eleicoes-planejamento-2027');
   expect(sm).not.toContain('/admin');
   const rb = await (await page.request.get(`${PROD}/robots.txt`)).text();
   expect(rb).toContain('Disallow: /admin');
@@ -53,8 +57,28 @@ test('produção: cabeçalhos de segurança preservados (CSP com nonce, HSTS, XF
   expect([302, 307, 308]).toContain(a.status());
 });
 
-test('produção: URLs do site antigo redirecionam (308) para a rota equivalente', async ({ page }) => {
-  const all: [string, string][] = [['/servicos', '/solucoes/marketing'], ['/quem-somos', '/sobre'], ['/blog', '/insights'], ...LEGACY_REDIRECTS];
+test('produção: URLs do site antigo continuam no ar (200) com o mesmo título de SEO', async ({ page }) => {
+  const pages = ['/', '/quem-somos', '/servicos', '/contato', '/blog', '/portfolio'];
+  for (const p of pages) expect((await page.request.get(PROD + p, { maxRedirects: 0 })).status(), p).toBe(200);
+  const docs = [
+    ...LEGACY_ARTICLES.filter((a) => a.published).map((a) => ['/blog/' + a.slug, a.seo.title] as const),
+    ...LEGACY_CASES.filter((c) => c.published).map((c) => ['/portfolio/' + c.slug, c.seo.title] as const),
+  ];
+  expect(docs.length).toBe(42 + 26);
+  for (const [p, title] of docs) {
+    const r = await page.request.get(PROD + p, { maxRedirects: 0 });
+    expect(r.status(), p).toBe(200);
+    const html = await r.text();
+    expect(html, p).toContain(`<link rel="canonical" href="${PROD}${p}"`);
+    expect(html.match(/<title>([^<]*)<\/title>/)?.[1].replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"'), p).toBe(String(title));
+  }
+  const img = await page.request.get(PROD + String((LEGACY_ARTICLES[0].data.cover as { src: string }).src));
+  expect(img.status()).toBe(200);
+  expect(img.headers()['content-type']).toBe('image/webp');
+});
+
+test('produção: rotas da versão 2027 redirecionam (308) para os endereços originais', async ({ page }) => {
+  const all: [string, string][] = [['/insights', '/blog'], ['/projetos', '/portfolio'], ['/sobre', '/quem-somos'], ['/solucoes', '/servicos'], ['/solucoes/marketing', '/servicos/marketing'], ['/insights/' + LEGACY_ARTICLES[0].slug, '/blog/' + LEGACY_ARTICLES[0].slug]];
   for (const [from, to] of all) {
     const r = await page.request.get(PROD + from, { maxRedirects: 0 });
     expect(r.status(), from).toBe(308);

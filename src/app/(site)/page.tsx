@@ -165,7 +165,7 @@ export default async function HomePage() {
           <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-reveal role="list">
             {solutions.map((s, i) => (
               <li key={s.slug} data-stagger style={{ ['--i' as string]: i }}>
-                <Link href={`/solucoes/${s.slug}`} className="hm-card hm-eco group flex h-full flex-col p-7 lg:p-8">
+                <Link href={`/servicos/${s.slug}`} className="hm-card hm-eco group flex h-full flex-col p-7 lg:p-8">
                   {/* linha superior com altura fixa: número (e o rótulo do diagrama em Consulting) + seta */}
                   <span className="flex h-11 items-start justify-between">
                     <span className="flex items-center gap-3 pt-0.5">
@@ -283,7 +283,7 @@ export default async function HomePage() {
                       <div className="mt-5 flex items-start justify-between gap-6 px-1">
                         <div>
                           <h3 className="hm-h3">
-                            <Link href={`/projetos/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
+                            <Link href={`/portfolio/${doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
                           </h3>
                           <p className="mt-3 flex flex-wrap items-center gap-1.5">
                             <span className="hm-tag hm-tag--sector">{label(SECTORS, d.sector)}</span>
@@ -350,7 +350,7 @@ export default async function HomePage() {
                   </p>
                   <div className="mt-auto pt-10">
                     <h3 className={`font-display font-medium leading-[1.05] tracking-[-0.035em] ${i === 0 ? 'text-[clamp(2rem,3.4vw,3.2rem)]' : 'text-[clamp(1.35rem,1.8vw,1.7rem)]'}`}>
-                      <Link href={`/insights/${a.slug}`} className="after:absolute after:inset-0 after:rounded-[24px] after:content-['']">{a.data.title}</Link>
+                      <Link href={`/blog/${a.slug}`} className="after:absolute after:inset-0 after:rounded-[24px] after:content-['']">{a.data.title}</Link>
                     </h3>
                     {a.data.excerpt && <p className={`mt-4 max-w-[52ch] leading-relaxed text-[#6f6e6b] ${i === 0 ? 'text-lead' : ''}`}>{a.data.excerpt}</p>}
                   </div>

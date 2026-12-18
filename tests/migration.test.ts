@@ -23,7 +23,7 @@ function legacyDb() {
     ins.run(d.type, d.slug, d.title, j, j, d.placeholder ? 1 : 0, d.sort ?? 0);
   }
   // redirecionamento já cadastrado manualmente para uma URL antiga: não pode ser sobrescrito
-  ins.run('redirect', 'manual-portfolio', '/portfolio', JSON.stringify({ from: '/portfolio', to: '/projetos?origem=legado' }), JSON.stringify({ from: '/portfolio', to: '/projetos?origem=legado' }), 0, 0);
+  ins.run('redirect', 'manual-portfolio', '/portfolio', JSON.stringify({ from: '/portfolio', to: '/portfolio?origem=legado' }), JSON.stringify({ from: '/portfolio', to: '/portfolio?origem=legado' }), 0, 0);
   db.prepare("INSERT INTO meta VALUES ('seeded', '1')").run();
   return db;
 }
@@ -32,7 +32,7 @@ test('migração 2027-studio: acrescenta Concessionárias sem apagar nem sobresc
   const db = legacyDb();
   const before = db.prepare('SELECT COUNT(*) n FROM documents').get() as { n: number };
   const ran = applyContentMigrations(db);
-  assert.deepEqual(ran, ['2027-studio-concessionarias', '2027-studio-legacy-redirects', '2026-11-seo-review', '2026-11-insights-a-drafts', '2026-11-insights-a-photo-covers', '2026-11-insights-a-publish', '2026-11-metrics-validated', '2026-11-services-text', '2026-11-sobre-lancamentos-2026', '2026-11-insights-legacy-photo-covers', '2026-11-contatos-oficiais', '2026-11-insights-legacy-approved', '2026-11-insights-micca-approved']);
+  assert.deepEqual(ran, ['2027-studio-concessionarias', '2027-studio-legacy-redirects', '2026-11-seo-review', '2026-11-insights-a-drafts', '2026-11-insights-a-photo-covers', '2026-11-insights-a-publish', '2026-11-metrics-validated', '2026-11-services-text', '2026-11-sobre-lancamentos-2026', '2026-11-insights-legacy-photo-covers', '2026-11-contatos-oficiais', '2026-11-insights-legacy-approved', '2026-11-insights-micca-approved', 'legado-rotas-originais', 'legado-grifo-agency-conteudo']);
   const spec = db.prepare("SELECT published, placeholder FROM documents WHERE type='specialty' AND slug='concessionarias'").get() as { published: string; placeholder: number };
   assert.equal(JSON.parse(spec.published).name, 'Concessionárias');
   assert.equal(spec.placeholder, 0);
@@ -42,7 +42,7 @@ test('migração 2027-studio: acrescenta Concessionárias sem apagar nem sobresc
   assert.equal(settings.leadRouting[0].emails, 'comercial@cliente.example', 'edição do painel preservada');
   assert.ok(settings.leadRouting.some((r: any) => r.segment === 'concessionarias'));
   const manual = db.prepare("SELECT COUNT(*) n FROM documents WHERE type='redirect' AND json_extract(published,'$.from')='/portfolio'").get() as { n: number };
-  assert.equal(manual.n, 1, 'regra manual não duplicada');
+  assert.equal(manual.n, 0, '/portfolio virou rota real: o redirecionamento antigo sai');
   const art = db.prepare("SELECT published, placeholder FROM documents WHERE type='article' AND slug='captacao-de-alunos-jornada'").get() as { published: string; placeholder: number };
   assert.equal(art.placeholder, 0, 'artigo aprovado sem selo de rascunho');
   assert.ok(!JSON.parse(art.published).body.includes('Rascunho editorial'));
@@ -93,4 +93,40 @@ test('migração 2026-11: artigos da edição entram como rascunho e são public
     assert.ok(['publicidade', 'imobiliario', 'estrategia'].includes(JSON.parse(r.draft).category));
     assert.match(JSON.parse(r.draft).cover.src, /^\/acervo\/insights\/.+\.webp$/);
   }
+});
+
+test('migração legado: importa blog e portfólio do site anterior com os mesmos slugs, sem sobrescrever', async () => {
+  const { LEGACY_ARTICLES, LEGACY_CASES } = await import('../src/lib/cms/legacy/grifo-agency.ts');
+  const db = legacyDb();
+  // um artigo já editado no painel com o mesmo slug de um post antigo: não pode ser sobrescrito
+  const slug = LEGACY_ARTICLES[0].slug;
+  db.prepare("INSERT INTO documents (type, slug, title, draft, published, created_at, updated_at) VALUES ('article', ?, 'Editado no painel', '{\"title\":\"Editado no painel\"}', '{\"title\":\"Editado no painel\"}', 1, 1)").run(slug);
+  applyContentMigrations(db);
+  const arts = db.prepare("SELECT slug, published, published_seo, published_at FROM documents WHERE type='article'").all() as { slug: string; published: string | null; published_seo: string | null; published_at: number | null }[];
+  for (const a of LEGACY_ARTICLES) {
+    const row = arts.find((r) => r.slug === a.slug);
+    assert.ok(row, a.slug);
+    if (a.slug === slug) {
+      assert.equal(JSON.parse(row!.published!).title, 'Editado no painel');
+      continue;
+    }
+    if (!a.published) {
+      assert.equal(row!.published, null, 'rascunho continua rascunho');
+      continue;
+    }
+    assert.equal(JSON.parse(row!.published!).title, a.title);
+    assert.equal(JSON.parse(row!.published_seo!).title, a.seo.title);
+    assert.equal(row!.published_at, a.publishedAt, 'data original preservada');
+  }
+  const cases = db.prepare("SELECT COUNT(*) n FROM documents WHERE type='case' AND published IS NOT NULL AND placeholder = 0 AND slug IN (" + LEGACY_CASES.map(() => '?').join(',') + ')').get(...LEGACY_CASES.map((c) => c.slug)) as { n: number };
+  assert.equal(cases.n, 26);
+  // idempotente
+  assert.deepEqual(applyContentMigrations(db), []);
+});
+
+test('legado-rotas-originais: troca links internos sem mexer em arquivos do acervo', async () => {
+  const { rewriteRoutes } = await import('../src/lib/cms/seed.ts');
+  const json = JSON.stringify({ a: '/insights', b: '/projetos/x', c: '/sobre#time', d: '/solucoes/tech', e: '/acervo/insights/foto.webp', f: 'veja [aqui](/insights)', g: '/sobremesa' });
+  const out = JSON.parse(rewriteRoutes(json));
+  assert.deepEqual(out, { a: '/blog', b: '/portfolio/x', c: '/quem-somos#time', d: '/servicos/tech', e: '/acervo/insights/foto.webp', f: 'veja [aqui](/blog)', g: '/sobremesa' });
 });

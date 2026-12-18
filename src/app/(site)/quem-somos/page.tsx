@@ -25,7 +25,7 @@ type Team = { name: string; role?: string; photo?: Img; bio?: string; linkedin?:
 
 export async function generateMetadata() {
   const d = await getDoc<About>('about', 'sobre');
-  return buildMetadata({ path: '/sobre', seo: d?.seo, title: 'Sobre a Grifo', description: d?.data.hero.text });
+  return buildMetadata({ path: '/quem-somos', seo: d?.seo, title: 'Sobre a Grifo', description: d?.data.hero.text });
 }
 
 export default async function AboutPage() {
@@ -49,7 +49,7 @@ export default async function AboutPage() {
     <BPage>
       <BHero
         hero={a.hero}
-        crumbs={[{ name: 'Sobre', path: '/sobre' }]}
+        crumbs={[{ name: 'Sobre', path: '/quem-somos' }]}
         ctaTrack="sobre_hero"
         visual={<Object3D src="/home/asa-noir.webp" priority />}
       />

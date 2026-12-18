@@ -9,7 +9,7 @@ type NavItem = { slug: string; name: string; tagline?: string };
 type Props = { solutions: NavItem[]; specialties: NavItem[] };
 
 const MEGA = {
-  solucoes: { label: 'Soluções', base: '/solucoes', intro: 'Quatro frentes que se complementam. Uma única visão de negócio.' },
+  solucoes: { label: 'Soluções', base: '/servicos', intro: 'Quatro frentes que se complementam. Uma única visão de negócio.' },
   especialidades: { label: 'Especialidades', base: '/especialidades', intro: 'Estratégias adaptadas à jornada de compra de cada mercado.' },
 } as const;
 type MegaKey = keyof typeof MEGA;
@@ -129,12 +129,12 @@ export function Header({ solutions, specialties }: Props) {
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
-          <li><Link href="/sobre" className={linkCls('/sobre')}>Sobre</Link></li>
+          <li><Link href="/quem-somos" className={linkCls('/quem-somos')}>Sobre</Link></li>
           <li>{megaBtn('solucoes')}</li>
           <li>{megaBtn('especialidades')}</li>
-          <li><Link href="/projetos" className={linkCls('/projetos')}>Projetos</Link></li>
+          <li><Link href="/portfolio" className={linkCls('/portfolio')}>Projetos</Link></li>
           <li><Link href="/metodologia-micca" className={linkCls('/metodologia-micca')}>MICCA</Link></li>
-          <li><Link href="/insights" className={linkCls('/insights')}>Insights</Link></li>
+          <li><Link href="/blog" className={linkCls('/blog')}>Insights</Link></li>
         </ul>
 
         <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export function Header({ solutions, specialties }: Props) {
       {/* Menu mobile, dois níveis */}
       <div id={`${uid}-mobile`} hidden={!mobile} className={`fixed inset-x-0 bottom-0 overflow-y-auto text-white lg:hidden ${floating ? 'top-[86px] bg-[#0f0f10]' : 'top-[var(--header-h)] bg-grafite'}`}>
         <ul className="wrap divide-y divide-white/10 py-4">
-          <li><Link href="/sobre" className="block py-4 font-display text-2xl font-semibold">Sobre</Link></li>
+          <li><Link href="/quem-somos" className="block py-4 font-display text-2xl font-semibold">Sobre</Link></li>
           {(Object.keys(MEGA) as MegaKey[]).map((k) => (
             <li key={k}>
               <button
@@ -239,9 +239,9 @@ export function Header({ solutions, specialties }: Props) {
               </ul>
             </li>
           ))}
-          <li><Link href="/projetos" className="block py-4 font-display text-2xl font-semibold">Projetos</Link></li>
+          <li><Link href="/portfolio" className="block py-4 font-display text-2xl font-semibold">Projetos</Link></li>
           <li><Link href="/metodologia-micca" className="block py-4 font-display text-2xl font-semibold">MICCA</Link></li>
-          <li><Link href="/insights" className="block py-4 font-display text-2xl font-semibold">Insights</Link></li>
+          <li><Link href="/blog" className="block py-4 font-display text-2xl font-semibold">Insights</Link></li>
           <li className="pt-6">
             <Link href="/contato" data-cta="mobile_vamos_conversar" className={floating ? 'btn w-full bg-white text-[#0f0f10] hover:bg-ambar' : 'btn btn-primary w-full'}>Vamos conversar</Link>
           </li>

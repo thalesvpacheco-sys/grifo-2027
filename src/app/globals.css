@@ -105,6 +105,7 @@
   .prose-grifo > * + * { margin-top: 1.1em; }
   .prose-grifo h2 { @apply mt-12 font-display text-[1.75rem] font-bold leading-tight text-grafite; }
   .prose-grifo h3 { @apply mt-8 font-display text-xl font-semibold text-grafite; }
+  .prose-grifo iframe { @apply block w-full rounded-xl border-0; aspect-ratio: 16 / 9; height: auto; }
   .prose-grifo a { @apply font-semibold text-vinho underline decoration-1 underline-offset-4; }
   .prose-grifo ul { @apply list-disc pl-6; }
   .prose-grifo ol { @apply list-decimal pl-6; }

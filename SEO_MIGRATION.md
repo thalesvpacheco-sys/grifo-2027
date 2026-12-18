@@ -1,5 +1,22 @@
 # SEO MIGRATION — grifo.agency (legado) → site 2027
 
+> **Atualização 18/12/2026 (decisão do Thales): nenhuma URL do site anterior muda.**
+> O site 2027 usa os endereços já indexados e importa todo o conteúdo antigo. A estratégia de 308 para a listagem (§1–§3 abaixo, histórico) foi substituída.
+>
+> | Endereço (igual ao site anterior) | Conteúdo no site 2027 |
+> |---|---|
+> | `/blog`, `/blog/{slug}` | Insights + os 43 posts do site anterior (42 publicados, 1 rascunho), com o mesmo slug, título, meta description, imagem OG e data |
+> | `/portfolio`, `/portfolio/{slug}` | Projetos + os 26 cases do site anterior, com o mesmo slug, título e descrição de SEO, capa, galeria e embed do Behance |
+> | `/quem-somos`, `/servicos`, `/servicos/{frente}`, `/contato` | páginas Sobre, Soluções e Contato |
+> | `/src/uploads/...` | as mesmas imagens do site anterior, servidas de `DATA_DIR/legado/` (copiar a pasta `public/src/uploads` do Laravel) |
+>
+> - As rotas criadas na versão 2027 (`/insights`, `/projetos`, `/sobre`, `/solucoes`) nunca foram publicadas em grifo.agency e redirecionam com 308 para os endereços acima (`next.config.mjs`).
+> - **Importação:** migração `legado-grifo-agency-conteudo` (`src/lib/cms/seed.ts`), com o conteúdo em `src/lib/cms/legacy/grifo-agency.ts`, gerado por `scripts/legado/converter.mjs`. Ela é acrescentar-apenas: não sobrescreve slugs que já existam.
+> - **Links internos:** a migração `legado-rotas-originais` troca os links gravados no conteúdo e remove os redirecionamentos de legado.
+> - **Testes:** `tests/migration.test.ts`; E2E em `tests/e2e/prod-and-leads.spec.ts`, que confere as 68 URLs com status 200, título e canonical (rode com `E2E_LEGADO_DIR=<cópia de DATA_DIR/legado> node scripts/qa/e2e-servers.mjs`).
+> - **Iframes** no conteúdo só de YouTube (sem cookies), Vimeo, Spotify e Behance (`src/lib/markdown.ts` + `frame-src` no middleware).
+> - **Pendente:** a classificação de setor e competência dos cases antigos foi inferida do tipo e do texto; revisar no painel. O post "As três fases de um lead imobiliário" era rascunho e continua rascunho.
+
 ## 1. Auditoria das URLs do site atual (03/11/2026)
 
 **Método:**

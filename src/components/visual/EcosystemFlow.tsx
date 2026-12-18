@@ -23,7 +23,7 @@ export function EcosystemFlow({ items }: { items: Item[] }) {
         {items.map((s, i) => (
           <li key={s.slug} data-stagger style={{ ['--i' as string]: i }} className="border-t border-white/15 last:border-b">
             <Link
-              href={`/solucoes/${s.slug}`}
+              href={`/servicos/${s.slug}`}
               onMouseEnter={() => setActive(s.slug)}
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(s.slug)}

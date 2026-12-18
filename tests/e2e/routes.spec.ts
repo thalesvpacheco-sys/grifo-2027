@@ -50,14 +50,15 @@ test('home: as nove seções aprovadas estão presentes e Especialidades mostra 
 
 test('portfólio: filtros por setor e competência, anúncio do resultado e limpeza', async ({ page, context }) => {
   await consent(context, HOMOLOG);
-  await page.goto(HOMOLOG + '/projetos');
+  await page.goto(HOMOLOG + '/portfolio');
   const edu = page.getByRole('button', { name: 'Educação' });
   await edu.click();
   await expect(edu).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'projeto(s)' })).toHaveText('1 projeto(s) encontrado(s)');
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'projeto(s)' })).toHaveText('3 projeto(s) encontrado(s)'); // 1 case 2027 + 2 do portfólio anterior
   await expect(page.getByRole('link', { name: 'UNICEUG — Vestibular 2025/1' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Redes Sociais UNICEUG' })).toBeVisible();
   await page.getByRole('button', { name: 'Todos' }).click();
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'projeto(s)' })).toHaveText('8 projeto(s) encontrado(s)');
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'projeto(s)' })).toHaveText('34 projeto(s) encontrado(s)'); // 8 cases 2027 (pendentes, visíveis na homologação) + 26 do portfólio anterior
 });
 
 test('MICCA: seletor inclui Concessionárias e mostra a aplicação autorizada', async ({ page, context }) => {
@@ -74,7 +75,7 @@ test('MICCA: seletor inclui Concessionárias e mostra a aplicação autorizada',
 test('galeria de case: lightbox abre com teclado, navega com setas e fecha com Escape', async ({ page, context }) => {
   // a galeria saiu da página Sobre (pedido da gerência, 13/11/2026); o lightbox segue nos cases
   await consent(context, FIXTURE);
-  await page.goto(FIXTURE + '/projetos/qa-fixture-blocos');
+  await page.goto(FIXTURE + '/portfolio/qa-fixture-blocos');
   const first = page.getByRole('button', { name: /Ampliar imagem/ }).first();
   await first.focus();
   await page.keyboard.press('Enter');
@@ -90,11 +91,11 @@ test('galeria de case: lightbox abre com teclado, navega com setas e fecha com E
 
 test('case UNICEUG: capítulos existentes, navegação real e CTA para a especialidade', async ({ page, context }) => {
   await consent(context, HOMOLOG);
-  await page.goto(HOMOLOG + '/projetos/uniceug-vestibular-2025-1');
+  await page.goto(HOMOLOG + '/portfolio/uniceug-vestibular-2025-1');
   for (const h of ['Contexto', 'Desafio', 'Estratégia', 'Execução']) await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   await expect(page.getByText('Case aguardando aprovação do cliente')).toBeVisible();
   const next = page.locator('a[rel="next"]');
-  await expect(next).toHaveAttribute('href', /\/projetos\//);
+  await expect(next).toHaveAttribute('href', /\/portfolio\//);
   await expect(page.locator('a[data-cta="case_uniceug-vestibular-2025-1"]')).toHaveAttribute('href', '/especialidades/educacao#formulario');
   expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');
 });

@@ -20,7 +20,7 @@ function csp(nonce: string, isAdmin: boolean) {
     `font-src 'self' data:`,
     `media-src 'self' blob:`,
     `connect-src 'self'${gtm}${isProd ? '' : ' ws: wss:'}`,
-    `frame-src 'self' https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com`,
+    `frame-src 'self' https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com https://www.behance.net`,
     `worker-src 'self' blob:`,
     `object-src 'none'`,
     `base-uri 'self'`,
@@ -72,7 +72,7 @@ export const config = {
   matcher: [
     // Ignora assets estáticos e otimizador de imagens; prefetch não precisa de nonce novo.
     {
-      source: '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|acervo/|brand/|video/|media/|api/admin/media|robots.txt|sitemap.xml).*)',
+      source: '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|acervo/|brand/|video/|media/|src/uploads/|api/admin/media|robots.txt|sitemap.xml).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

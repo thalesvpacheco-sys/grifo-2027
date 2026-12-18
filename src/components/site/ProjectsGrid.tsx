@@ -72,7 +72,7 @@ export function ProjectsGrid({ items, showFlags = false }: { items: ProjectItem[
               <h2 id={`feat-${feat.doc.slug}`} className="hm-h2 mt-5 max-w-[22ch]">{feat.doc.data.title}</h2>
               {feat.doc.data.summary && <p className="mt-4 max-w-[60ch] leading-relaxed text-[#6f6e6b]">{feat.doc.data.summary}</p>}
             </div>
-            <Link href={`/projetos/${feat.doc.slug}`} className="hm-btn hm-btn--ink shrink-0">
+            <Link href={`/portfolio/${feat.doc.slug}`} className="hm-btn hm-btn--ink shrink-0">
               <span>Ver projeto</span>
               <span className="hm-btn-ico" aria-hidden="true">
                 <svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>

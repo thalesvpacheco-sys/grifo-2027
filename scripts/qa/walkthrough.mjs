@@ -47,14 +47,14 @@ for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'mobile']]) {
   }
 
   // Vitrine de projetos com filtro
-  await p.goto(base + '/projetos', { waitUntil: 'networkidle' }); await sleep(1500);
+  await p.goto(base + '/portfolio', { waitUntil: 'networkidle' }); await sleep(1500);
   await glideTo(p, 'main ul'); await sleep(800);
   const filtro = p.getByRole('button', { name: 'Educação' }).first();
   if (await filtro.count()) { await filtro.scrollIntoViewIfNeeded(); await filtro.click(); await sleep(1400); await p.getByRole('button', { name: 'Todos' }).first().click(); await sleep(900); }
   await glide(p, (await p.evaluate(() => document.body.scrollHeight)) * 0.55, 80); await sleep(900);
 
   // Case Study Studio
-  await p.goto(base + '/projetos/uniceug-vestibular-2025-1', { waitUntil: 'networkidle' }); await sleep(2200);
+  await p.goto(base + '/portfolio/uniceug-vestibular-2025-1', { waitUntil: 'networkidle' }); await sleep(2200);
   const ch = await p.evaluate(() => document.body.scrollHeight);
   await glide(p, ch * 0.3, 70); await sleep(900);
   const peca = p.getByRole('button', { name: /Ampliar imagem/ }).first();

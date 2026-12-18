@@ -27,7 +27,7 @@ export default async function EditDoc({ params }: { params: Promise<{ type: stri
   const routes = (db().prepare("SELECT type, slug FROM documents WHERE type NOT IN ('settings','redirect','team','metric')").all() as { type: string; slug: string }[])
     .map((r) => publicPath(r.type, r.slug))
     .filter((p): p is string => !!p)
-    .concat(['/solucoes', '/especialidades', '/contato?segmento=imobiliario', '#formulario'])
+    .concat(['/servicos', '/especialidades', '/contato?segmento=imobiliario', '#formulario'])
     .sort();
   let acervo: string[] = [];
   try {

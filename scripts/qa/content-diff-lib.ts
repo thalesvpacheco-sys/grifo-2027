@@ -3,6 +3,7 @@
  * Toda diferença precisa estar na lista de permitidas (Prompt Mestre 2027, §02): a especialidade Concessionárias,
  * seus pontos de integração (aba MICCA, roteamento de leads) e redirecionamentos de URLs antigas.
  */
+import { rewriteRoutes } from '../../src/lib/cms/seed.ts';
 export type Change = { key: string; path: string; kind: 'added' | 'removed' | 'changed'; before?: unknown; after?: unknown };
 
 function walk(key: string, path: string, a: unknown, b: unknown, out: Change[]) {
@@ -55,6 +56,10 @@ export function diffContent(base: D[], cur: D[]): Change[] {
 export function isAllowed(c: Change): boolean {
   if (c.key === 'specialty/concessionarias' && c.kind === 'added') return true;
   if (c.key.startsWith('redirect/') && c.kind === 'added') return true;
+  // dez/2026: o site mantém os endereços antigos (/blog, /portfolio, /quem-somos, /servicos). Só links mudam, nunca o texto.
+  if (c.kind === 'changed' && /\.href$/.test(c.path) && rewriteRoutes(JSON.stringify(c.before)) === JSON.stringify(c.after)) return true;
+  // dez/2026: redirecionamentos de legado removidos (as URLs antigas voltaram a ser páginas reais)
+  if (c.key.startsWith('redirect/') && c.kind === 'removed') return true;
   if (c.key === 'micca/metodologia-micca' && c.kind === 'added' && /^data\.applications\[\d+\]$/.test(c.path) && (c.after as { sector?: string })?.sector === 'concessionarias') return true;
   if (c.key === 'settings/global' && c.kind === 'added' && /^data\.leadRouting\[\d+\]$/.test(c.path) && (c.after as { segment?: string })?.segment === 'concessionarias') return true;
   return false;

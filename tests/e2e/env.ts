@@ -3,10 +3,10 @@ export const HOMOLOG = process.env.HOMOLOG_URL || 'http://127.0.0.1:3300';
 export const PROD = process.env.PROD_URL || 'http://127.0.0.1:3400';
 export const FIXTURE = process.env.FIXTURE_URL || 'http://127.0.0.1:3500';
 export const ROUTES = [
-  '/', '/sobre', '/solucoes', '/solucoes/consulting', '/solucoes/marketing', '/solucoes/studios', '/solucoes/tech',
+  '/', '/quem-somos', '/servicos', '/servicos/consulting', '/servicos/marketing', '/servicos/studios', '/servicos/tech',
   '/especialidades', '/especialidades/imobiliario', '/especialidades/educacao', '/especialidades/tecnologia', '/especialidades/concessionarias',
-  '/metodologia-micca', '/projetos', '/projetos/uniceug-vestibular-2025-1', '/projetos/reserva-dos-ipes', '/insights',
-  '/insights/micca-decisoes-antes-da-campanha', '/contato', '/grifo-core', '/politica-de-privacidade',
+  '/metodologia-micca', '/portfolio', '/portfolio/uniceug-vestibular-2025-1', '/portfolio/reserva-dos-ipes', '/blog',
+  '/blog/micca-decisoes-antes-da-campanha', '/contato', '/grifo-core', '/politica-de-privacidade',
 ];
 export async function consent(ctx: BrowserContext, base: string) {
   await ctx.addCookies([{ name: 'grifo_consent', value: encodeURIComponent(JSON.stringify({ v: 1, analytics: false, marketing: false, ts: Date.now() })), url: base }]);

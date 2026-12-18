@@ -4,7 +4,7 @@ import { EcosystemArc } from '@/components/visual/EcosystemArc';
 import { BHero, BIndex, BPage, Object3D, Panel } from '@/components/home/boutique';
 
 export async function generateMetadata() {
-  return buildMetadata({ path: '/solucoes', title: 'Soluções de marketing integradas | Grifo Agency', description: 'Consulting, Marketing, Studios e Tech: quatro frentes integradas, da estratégia e das campanhas à produção audiovisual e à tecnologia.' });
+  return buildMetadata({ path: '/servicos', title: 'Soluções de marketing integradas | Grifo Agency', description: 'Consulting, Marketing, Studios e Tech: quatro frentes integradas, da estratégia e das campanhas à produção audiovisual e à tecnologia.' });
 }
 
 export default async function SolutionsIndex() {
@@ -13,7 +13,7 @@ export default async function SolutionsIndex() {
     <BPage>
       <BHero
         hero={{ eyebrow: 'SOLUÇÕES', title: 'Diferentes especialidades.\nUma única visão de negócio.', text: 'Os melhores resultados acontecem quando estratégia, comunicação, conteúdo e tecnologia trabalham na mesma direção.' }}
-        crumbs={[{ name: 'Soluções', path: '/solucoes' }]}
+        crumbs={[{ name: 'Soluções', path: '/servicos' }]}
         visual={
           <span className="hm-cluster">
             {items.slice(0, 4).map((s, i) => (
@@ -27,7 +27,7 @@ export default async function SolutionsIndex() {
           <EcosystemArc labels={Object.fromEntries(items.map((s) => [s.slug, s.data.name]))} />
         </div>
         <div className="mt-14 lg:mt-20">
-          <BIndex dark icons base="/solucoes" prefix="Grifo " items={items.map((s) => ({ slug: s.slug, name: s.data.name, tagline: s.data.tagline }))} />
+          <BIndex dark icons base="/servicos" prefix="Grifo " items={items.map((s) => ({ slug: s.slug, name: s.data.name, tagline: s.data.tagline }))} />
         </div>
       </Panel>
     </BPage>

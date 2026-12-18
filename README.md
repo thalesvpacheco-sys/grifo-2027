@@ -115,17 +115,18 @@ CONFIRM=sim npm run seed:reset   # recria o banco com o conteúdo inicial (destr
 | Rota | Conteúdo | Editável em |
 |---|---|---|
 | `/` | Home (9 seções do briefing) | Páginas › Home |
-| `/sobre` | História, visão, vídeo manifesto, linha do tempo, números, equipe, cultura | Páginas › Sobre |
-| `/solucoes` · `/solucoes/[consulting\|marketing\|studios\|tech]` | Frentes do ecossistema | Estrutura › Soluções |
+| `/quem-somos` | História, visão, vídeo manifesto, linha do tempo, números, equipe, cultura | Páginas › Sobre |
+| `/servicos` · `/servicos/[consulting\|marketing\|studios\|tech]` | Frentes do ecossistema | Estrutura › Soluções |
 | `/especialidades` · `/especialidades/[imobiliario\|educacao\|tecnologia]` | Especialidades com formulário | Estrutura › Especialidades |
 | `/metodologia-micca` | Pilares + seletor Imobiliário/Educação/Tecnologia | Páginas › MICCA |
-| `/projetos` · `/projetos/[slug]` | Portfólio filtrável + estudo de caso | Conteúdo › Projetos |
-| `/insights` · `/insights/[slug]` | Busca, categorias, tags, leitura estimada, compartilhamento | Conteúdo › Artigos |
+| `/portfolio` · `/portfolio/[slug]` | Portfólio filtrável + estudo de caso (inclui os 26 cases do site anterior) | Conteúdo › Projetos |
+| `/blog` · `/blog/[slug]` | Insights + os posts do site anterior. Busca, categorias, tags, leitura estimada, compartilhamento | Conteúdo › Artigos |
 | `/contato` | Formulário de qualificação (aceita `?segmento=` e `?demanda=`) | Páginas › Contato |
 | `/grifo-core` | Landing de aquisição do Grifo Core Assessment | Páginas › Grifo Core |
 | `/politica-de-privacidade`, `/politica-de-cookies`, `/termos-de-uso` | Páginas legais | Páginas › Políticas |
 | `/sitemap.xml`, `/robots.txt` | Gerados dinamicamente | — |
-| URLs antigas | Redirecionamento permanente | Sistema › Redirecionamentos |
+| `/src/uploads/...` | Imagens do site anterior (em `DATA_DIR/legado/`) | — |
+| `/insights`, `/projetos`, `/sobre`, `/solucoes` | 308 para os endereços acima (ver `SEO_MIGRATION.md`) | `next.config.mjs` |
 
 ---
 

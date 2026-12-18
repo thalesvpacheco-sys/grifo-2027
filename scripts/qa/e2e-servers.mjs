@@ -1,6 +1,6 @@
 // Sobe os três servidores usados pelos testes E2E (sobre o build atual em .next/), cada um com banco PRÓPRIO e descartável:
 //   3300 homologação (pendentes visíveis) · 3400 comportamento de produção (pendentes ocultos) · 3500 fixture do Case Study Studio
-// Uso: npm run build && node scripts/qa/e2e-servers.mjs   (Ctrl+C encerra)  →  noutro terminal: npx playwright test
+// Uso: npm run build && E2E_LEGADO_DIR=<pasta das imagens antigas> node scripts/qa/e2e-servers.mjs   (Ctrl+C encerra)  →  noutro terminal: npx playwright test
 // Credenciais abaixo são SOMENTE de teste local e nunca devem ir para produção.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -26,6 +26,8 @@ const wait = async (url) => {
 for (const s of servers) {
   const dir = path.join(root, s.name);
   fs.mkdirSync(dir, { recursive: true });
+  // imagens do site anterior (/src/uploads/...): E2E_LEGADO_DIR=<cópia de DATA_DIR/legado do servidor>
+  if (process.env.E2E_LEGADO_DIR) fs.symlinkSync(path.resolve(process.env.E2E_LEGADO_DIR), path.join(dir, 'legado'));
   const env = {
     ...process.env, ...QA, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1',
     DATA_DIR: dir, CONTENT_SHOW_PLACEHOLDERS: s.show, SITE_URL: `http://127.0.0.1:${s.port}`,
@@ -40,7 +42,7 @@ for (const s of servers) {
     // o banco é criado no primeiro acesso ao conteúdo: aguarda as tabelas antes de gravar o fixture
     let ok = false;
     for (let i = 0; i < 20 && !ok; i++) {
-      await fetch(`http://127.0.0.1:${s.port}/projetos`).catch(() => {});
+      await fetch(`http://127.0.0.1:${s.port}/portfolio`).catch(() => {});
       const r = spawnSync('node', ['--experimental-strip-types', '--no-warnings', 'scripts/qa/seed-fixture.ts'], { env, stdio: 'pipe' });
       ok = r.status === 0;
       if (!ok) { if (i === 19) process.stderr.write(String(r.stderr)); await new Promise((res) => setTimeout(res, 500)); }

@@ -36,7 +36,7 @@ export function Footer({ settings, solutions, specialties, showPlaceholders }: {
               <p className={head}>Soluções</p>
               <ul className={col}>
                 {solutions.map((s) => (
-                  <li key={s.slug}><Link className={a} href={`/solucoes/${s.slug}`}>{s.name}</Link></li>
+                  <li key={s.slug}><Link className={a} href={`/servicos/${s.slug}`}>{s.name}</Link></li>
                 ))}
               </ul>
             </nav>
@@ -52,10 +52,10 @@ export function Footer({ settings, solutions, specialties, showPlaceholders }: {
             <nav aria-label="Grifo">
               <p className={head}>Grifo</p>
               <ul className={col}>
-                <li><Link className={a} href="/sobre">Sobre</Link></li>
+                <li><Link className={a} href="/quem-somos">Sobre</Link></li>
                 <li><Link className={a} href="/metodologia-micca">Metodologia MICCA</Link></li>
-                <li><Link className={a} href="/projetos">Projetos</Link></li>
-                <li><Link className={a} href="/insights">Insights</Link></li>
+                <li><Link className={a} href="/portfolio">Projetos</Link></li>
+                <li><Link className={a} href="/blog">Insights</Link></li>
                 <li><Link className={a} href="/contato">Contato</Link></li>
               </ul>
             </nav>

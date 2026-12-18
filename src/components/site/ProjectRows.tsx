@@ -40,7 +40,7 @@ export function ProjectRows({ items, showFlags = false, start = 1 }: { items: Pr
               <ProjectThumb item={it} />
               <div className="pj-main">
                 <h3 className="pj-title">
-                  <Link href={`/projetos/${it.doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
+                  <Link href={`/portfolio/${it.doc.slug}`} className="after:absolute after:inset-0 after:rounded-[22px] after:content-['']">{d.title}</Link>
                 </h3>
                 {d.summary && <p className="pj-sum">{d.summary}</p>}
               </div>
